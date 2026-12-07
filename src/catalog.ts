@@ -2,7 +2,7 @@ export type SearchResult={id:string;title:string;displayTitle?:string;artist?:st
 let pending:Promise<{results:SearchResult[]}>|null=null;
 const normalize=(text:string)=>text.normalize('NFKC').toLowerCase().replace(/を?(弾いてみたい|弾きたいです|弾きたい|練習したい|探して|ピアノ|のmidi|ください)|[「」『』]/g,'').trim();
 export async function searchCatalog(query:string){
- if(!pending)pending=fetch('./catalog.json').then(async r=>{if(!r.ok)throw new Error('曲のカタログを読み込めませんでした。再度お試しください。');return r.json();}).catch(e=>{pending=null;throw e;});
+ if(!pending)pending=fetch('./catalog.json',{cache:'no-cache'}).then(async r=>{if(!r.ok)throw new Error('曲のカタログを読み込めませんでした。再度お試しください。');return r.json();}).catch(e=>{pending=null;throw e;});
  const data=await pending,q=normalize(query),tokens=q.split(/\s+/).filter(Boolean);
  if(!tokens.length)return [];
  const entries=data.results;

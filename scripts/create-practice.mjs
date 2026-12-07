@@ -1,71 +1,73 @@
-import {readFileSync,writeFileSync} from 'node:fs';
+// Source-preserving conversion only. Never simplify, transpose, quantize or
+// reduce polyphony in a supplied score/MIDI to make a difficulty label fit.
+import {readFileSync,writeFileSync,copyFileSync} from 'node:fs';
 import midiPackage from '@tonejs/midi';
-import {melody,bass} from './sources/itomori.mjs';
+import {measures,graceNotes,pedalBars} from './sources/itomori.mjs';
 const {Midi}=midiPackage;
-const source=(name)=>JSON.parse(readFileSync(new URL(`./sources/${name}.json`,import.meta.url)));
-const pitch=(n)=>{const m=/^([A-G])([#b]?)(\d)$/.exec(n);return (+m[3]+1)*12+({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]])+(m[2]==='#'?1:m[2]==='b'?-1:0);};
-const fold=(p,low,high)=>{while(p<low)p+=12;while(p>high)p-=12;return p;};
-function write(name,bpm,timeSig,right,left){
- const midi=new Midi();midi.name=name+' / simplified piano practice';midi.header.setTempo(bpm);midi.header.timeSignatures=[{ticks:0,timeSignature:[timeSig,4]}];
- for(const [hand,notes] of [['Right hand',right],['Left hand',left]]){
-  const track=midi.addTrack();track.name=hand;track.instrument.number=0;
-  notes.sort((a,b)=>a.beat-b.beat);
-  for(let i=0;i<notes.length;i++){
-   const n=notes[i],next=notes[i+1]?.beat??Infinity;
-   const length=Math.min(n.length,next-n.beat);
-   if(length<=0)continue;
-   track.addNote({midi:n.pitch,ticks:Math.round(n.beat*midi.header.ppq),durationTicks:Math.max(1,Math.round(length*midi.header.ppq)),velocity:hand==='Right hand'?.78:.55});
+export const PPQ=9600;
+const pitch=n=>{const m=/^([A-G])([#b]?)(\d)$/.exec(n);if(!m)throw Error(`Invalid pitch: ${n}`);return (+m[3]+1)*12+({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]])+(m[2]==='#'?1:m[2]==='b'?-1:0);};
+const fraction=s=>{const [a,b]=s.split('/').map(Number);return a/(b||1);};
+function create(name,bpm,numerator){
+ const midi=new Midi();midi.header.fromJSON({...midi.header.toJSON(),ppq:PPQ,name,tempos:[{ticks:0,bpm}],timeSignatures:[{ticks:0,timeSignature:[numerator,4]}]});return midi;
+}
+function save(id,midi){writeFileSync(`public/midi/${id}.mid`,midi.toArray());console.log(id,midi.tracks.map(t=>t.notes.length),midi.duration.toFixed(3)+' sec');}
+// Preserve the original downloadable MIDI byte for byte (including tempo map).
+copyFileSync(new URL('./sources/rolling-girl-original.mid',import.meta.url),'public/midi/rolling-girl.mid');
+// Online Sequencer uses 4 sequence units per quarter note. Pitch numbers are
+// the same as its public MIDI exporter. Programs and velocities follow exporter.
+export const programs={0:4,41:0,43:5};
+for(const id of ['mitsuha','sparkle']){
+ const source=JSON.parse(readFileSync(new URL(`./sources/${id}.json`,import.meta.url)));
+ const midi=create(id,source.bpm,source.timeSignature);
+ for(const instrument of [...new Set(source.notes.map(n=>n.instrument))].sort((a,b)=>a-b)){
+  if(programs[instrument]===undefined)throw Error(`Unmapped piano instrument ${instrument}`);
+  // MIDI note-off events cannot identify nested notes of the same pitch on
+  // the same channel. Separate only those overlaps into additional lanes;
+  // every note, onset, duration and velocity remains unchanged.
+  const lanes=[];
+  const ordered=source.notes.filter(n=>n.instrument===instrument).sort((a,b)=>a.time-b.time);
+  for(const n of ordered){
+   let lane=lanes.find(l=>(l.ends.get(n.pitch)??-Infinity)<=n.time);
+   if(!lane){const track=midi.addTrack();track.name=`Source piano ${instrument} / voice ${lanes.length+1}`;track.instrument.number=programs[instrument];track.channel=midi.tracks.length-1;lane={track,ends:new Map()};lanes.push(lane);}
+   lane.track.addNote({midi:n.pitch,ticks:Math.round(n.time/4*PPQ),durationTicks:Math.round(n.duration/4*PPQ),velocity:Math.min(127,Math.floor(n.volume*50))/127});
+   lane.ends.set(n.pitch,n.time+n.duration);
   }
  }
- writeFileSync(`public/midi/${name}.mid`,midi.toArray());
- console.log(name,`${bpm} BPM`,midi.tracks.map(t=>t.notes.length),`${midi.duration.toFixed(1)} sec`);
+ save(id,midi);
 }
-// Deterministic piano reduction: keep the highest right-hand voice at each
-// eighth-note onset and the lowest available accompaniment tone every two beats.
-// Chord doublings, fast ornamental runs, accompaniment arpeggios are removed.
-function reduce(notes,{rightFilter,leftFilter,grid=.5,leftGrid=2}){
- const select=(filter,step,high,lo,hi)=>{
-  const groups=new Map();
-  for(const n of notes.filter(filter)){
-   const beat=Math.round(n.beat/step)*step,old=groups.get(beat);
-   if(!old||(high?n.pitch>old.pitch:n.pitch<old.pitch))groups.set(beat,{...n,beat});
-  }
-  const ordered=[...groups.values()].sort((a,b)=>a.beat-b.beat);
-  let previousSource,previousPitch;
-  return ordered.map(n=>{
-   let adjusted=fold(n.pitch,lo,hi);
-   if(high&&previousSource!==undefined){
-    // Keep small melodic intervals intact, and reduce wide ornamental jumps.
-    // A fixed per-note octave fold would turn B3 -> C#4 into B4 -> C#4.
-    const interval=n.pitch-previousSource;
-    const target=previousPitch+(Math.abs(interval)<=12?interval:0);
-    const choices=[];for(let p=lo;p<=hi;p++)if(p%12===n.pitch%12)choices.push(p);
-    adjusted=choices.sort((a,b)=>Math.abs(a-target)-Math.abs(b-target))[0];
+if(measures.length!==67)throw Error('Incomplete score transcription');
+const midi=create('Itomori High School / noeli piano score',143,3);
+midi.header.keySignatures=[{ticks:0,key:'A',scale:'major'}];
+for(const hand of [0,1]){
+ const track=midi.addTrack();track.name=hand===0?'Right hand':'Left hand';track.instrument.number=0;
+ const notes=[],ties=new Map();
+ for(let bar=0;bar<measures.length;bar++){
+  let beat=bar*3;
+  const grace=hand===0?graceNotes.find(g=>g.bar===bar+1):undefined;
+  for(const token of measures[bar][hand].split(' ')){
+   const [names,raw]=token.split(':'),tied=raw.endsWith('~'),length=fraction(raw.replace('~',''));
+   const staccato=names.includes('!');
+   let start=beat,duration=length;
+   if(grace&&beat===bar*3){
+    grace.pitches.forEach((name,i)=>notes.push({midi:pitch(name),beat:beat+i/16,length:1/16}));
+    start+=grace.pitches.length/16;duration-=grace.pitches.length/16;
    }
-   previousSource=n.pitch;previousPitch=adjusted;
-   return {...n,pitch:adjusted,length:high?Math.max(step,n.length):leftGrid*.9};
-  });
- };
- return [select(rightFilter,grid,true,55,88),select(leftFilter,leftGrid,false,48,59)];
-}
-const original=new Midi(readFileSync(new URL('./sources/rolling-girl-original.mid',import.meta.url)));
-const rolling=original.tracks.flatMap((t,track)=>t.notes.map(n=>({pitch:n.midi,beat:n.ticks/original.header.ppq,length:n.durationTicks/original.header.ppq,track})));
-write('rolling-girl',104,4,...reduce(rolling,{rightFilter:n=>n.track===0,leftFilter:n=>n.track===1}));
-for(const [id,bpm] of [['mitsuha',80],['sparkle',76]]){
- const data=source(id),notes=data.notes.map(n=>({pitch:n.pitch,beat:n.time/4,length:n.duration/4,instrument:n.instrument}));
- const opts=id==='mitsuha'?{rightFilter:n=>n.instrument===41,leftFilter:n=>n.instrument===43}:{rightFilter:n=>n.pitch>=59,leftFilter:n=>n.pitch<59};
- write(id,bpm,4,...reduce(notes,opts));
-}
-if(melody.length!==67||bass.length!==67)throw Error('Incomplete Itomori transcription');
-const rh=[],lh=[];
-for(let i=0;i<67;i++){
- let beat=i*3;
- for(const token of melody[i].split(' ')){
-  const [name,len]=token.split(':'),length=len?Number(len):1;
-  if(name!=='r')rh.push({pitch:pitch(name),beat,length:length*.92});
-  beat+=length;
+   if(names!=='r')for(const name of names.replace('!','').split('+')){
+    const number=pitch(name),prior=ties.get(number);
+    if(prior){prior.length+=length;if(!tied)ties.delete(number);}
+    else {const n={midi:number,beat:start,length:duration*(staccato?.5:1)};notes.push(n);if(tied)ties.set(number,n);}
+   }
+   beat+=length;
+  }
+  if(Math.abs(beat-(bar+1)*3)>.00001)throw Error(`Bar ${bar+1}, staff ${hand+1}: ${beat-bar*3} beats`);
  }
- if(Math.abs(beat-(i+1)*3)>.001)throw Error(`Itomori measure ${i+1} is not 3 beats`);
- if(bass[i]!=='r')lh.push({pitch:fold(pitch(bass[i]),48,59),beat:i*3,length:2.7});
+ if(ties.size)throw Error('Unresolved score ties');
+ for(const n of notes)track.addNote({midi:n.midi,ticks:Math.round(n.beat*PPQ),durationTicks:Math.round(n.length*PPQ),velocity:.7});
+ // Keep notated pedal sections in the downloadable MIDI. Pedale simile is
+ // interpreted as a pedal change at each bar; unmeasured rubato is not invented.
+ for(const bar of pedalBars){
+  if(!pedalBars.includes(bar-1)||bar<33){track.addCC({number:64,ticks:(bar-1)*3*PPQ,value:1});}
+  if(!pedalBars.includes(bar+1)||bar<32){track.addCC({number:64,ticks:bar*3*PPQ-1,value:0});}
+ }
 }
-write('itomori',108,3,rh,lh);
+save('itomori',midi);

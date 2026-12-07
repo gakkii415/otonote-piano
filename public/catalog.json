@@ -1,13 +1,13 @@
 {
-  "provider": "初級・中級向けピアノ練習版",
+  "provider": "出典を保持したピアノデータ",
   "updatedAt": "2026-12-08",
   "results": [
     {
       "id": "rolling-girl",
       "title": "ローリンガール",
       "artist": "wowaka",
-      "transcriber": "marasy8 / chris3169512 → 練習用簡略版",
-      "level": "中級・簡略版",
+      "transcriber": "marasy8 / 採譜 chris3169512",
+      "level": "原譜：上級",
       "source": "https://ichigos.com/sheets/v",
       "file": "midi/rolling-girl.mid",
       "kind": "rolling",
@@ -16,7 +16,7 @@
         "wowaka",
         "まらしぃ"
       ],
-      "practiceNote": "右手の重ねた音と細かな装飾を省き、左手を単音に整理。練習版のテンポは104 BPMです。",
+      "practiceNote": "配布元のMIDIをそのまま使用しています。難しい部分は、速度や練習する手を選んで練習できます。",
       "hasMidi": true,
       "pdf": null,
       "verifiedHands": true
@@ -25,8 +25,8 @@
       "id": "mitsuha",
       "title": "三葉のテーマ",
       "artist": "RADWIMPS",
-      "transcriber": "公開ピアノデータ → 練習用簡略版",
-      "level": "中級・簡略版",
+      "transcriber": "公開ピアノデータ（音符の改変なし）",
+      "level": "元データ",
       "source": "https://onlinesequencer.net/4649597",
       "file": "midi/mitsuha.mid",
       "kind": "import",
@@ -38,7 +38,7 @@
         "ラッドウインプス",
         "君の名は"
       ],
-      "practiceNote": "右手は単音のメロディ、左手は長めの単音に整理。練習版のテンポは80 BPMです。",
+      "practiceNote": "参照元の649音を保持しています。音程・リズム・和音・テンポの簡略化はしていません。",
       "hasMidi": true,
       "pdf": null,
       "verifiedHands": true
@@ -47,8 +47,8 @@
       "id": "sparkle",
       "title": "スパークル",
       "artist": "RADWIMPS",
-      "transcriber": "公開ピアノデータ → 練習用簡略版",
-      "level": "中級・簡略版",
+      "transcriber": "公開ピアノデータ（音符の改変なし）",
+      "level": "元データ",
       "source": "https://onlinesequencer.net/1211708",
       "file": "midi/sparkle.mid",
       "kind": "import",
@@ -58,17 +58,18 @@
         "ラッドウインプス",
         "君の名は"
       ],
-      "practiceNote": "細かな連打・重音・伴奏の分散和音を省略した単音中心の練習版。テンポは76 BPMです。",
+      "practiceNote": "参照元の2,962音を保持しています。左右の色分けだけ中央ドを境に推定しています。",
       "hasMidi": true,
       "pdf": null,
-      "verifiedHands": true
+      "verifiedHands": false,
+      "handSplit": 60
     },
     {
       "id": "itomori",
       "title": "糸守高校",
       "artist": "RADWIMPS",
-      "transcriber": "noeli のピアノ譜から採譜・簡略化",
-      "level": "中級・簡略版",
+      "transcriber": "noeli のピアノ独奏譜から採譜",
+      "level": "参照譜から採譜",
       "source": "https://www.scribd.com/document/706634815/Itomori-High-School",
       "file": "midi/itomori.mid",
       "kind": "import",
@@ -79,7 +80,7 @@
         "ラッドウインプス",
         "君の名は"
       ],
-      "practiceNote": "ピアノ譜から67小節を採譜。装飾音・重音を省き、左手は1小節に1音。練習版は108 BPMです。",
+      "practiceNote": "和音・伴奏・装飾音・タイを含めて採譜（143 BPM）。rit.・accel.・フェルマータによる速度変化は未反映です。",
       "hasMidi": true,
       "pdf": null,
       "verifiedHands": true

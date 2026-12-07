@@ -4,8 +4,8 @@ test('実際のピアノ曲を読み込み、再生・速度変更・シーク�
  await page.addInitScript(()=>{const connect=AudioNode.prototype.connect;AudioNode.prototype.connect=function(destination:any,...args:any[]){if(destination instanceof AudioDestinationNode){const analyser=this.context.createAnalyser();analyser.fftSize=512;(window as any).pianoAnalyser=analyser;connect.call(this,analyser);}return (connect as any).call(this,destination,...args);};});
  await page.goto('./');
  await expect(page.getByRole('heading',{name:'ローリンガール'})).toBeVisible();
- await expect(page.getByRole('slider',{name:'再生位置'})).toHaveAttribute('max',/374\./);
- await expect(page.getByText('104 BPM',{exact:true})).toBeVisible();
+ await expect(page.getByRole('slider',{name:'再生位置'})).toHaveAttribute('max',/188\./);
+ await expect(page.getByText('208 BPM',{exact:true})).toBeVisible();
  await expect(page.getByRole('slider',{name:'練習速度'})).toHaveValue('1');
  await expect(page.getByRole('button',{name:'両手',exact:true})).toHaveAttribute('aria-pressed','true');
  await page.getByRole('button',{name:'再生',exact:true}).click();
@@ -13,7 +13,7 @@ test('実際のピアノ曲を読み込み、再生・速度変更・シーク�
  await expect.poll(()=>page.getByRole('slider',{name:'再生位置'}).inputValue(),{timeout:10000}).not.toBe('0');
  await expect.poll(()=>page.evaluate(()=>{const a=(window as any).pianoAnalyser;if(!a)return 0;const data=new Float32Array(a.fftSize);a.getFloatTimeDomainData(data);return Math.max(...data.map(Math.abs));})).toBeGreaterThan(.001);
  await page.getByRole('button',{name:'一時停止',exact:true}).click();const at=await page.getByRole('slider',{name:'再生位置'}).inputValue();await page.waitForTimeout(250);expect(await page.getByRole('slider',{name:'再生位置'}).inputValue()).toBe(at);
- await page.getByRole('slider',{name:'練習速度'}).fill('0.75');await expect(page.getByText('78 BPM',{exact:true})).toBeVisible();
+ await page.getByRole('slider',{name:'練習速度'}).fill('0.75');await expect(page.getByText('156 BPM',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'左手',exact:true}).click();await expect(page.getByRole('button',{name:'左手',exact:true})).toHaveAttribute('aria-pressed','true');
  await page.getByRole('slider',{name:'再生位置'}).fill('25');await expect(page.getByRole('slider',{name:'再生位置'})).toHaveValue('25');
  await page.getByRole('button',{name:'最初に戻る'}).click();await expect(page.getByRole('slider',{name:'再生位置'})).toHaveValue('0');
@@ -24,14 +24,14 @@ test('短い区間を実際に繰り返して曲末へ進まない',async({page}
  await page.getByRole('button',{name:'練習設定',exact:true}).click();await page.getByRole('switch',{name:'はじめに4拍カウント'}).click();await page.getByRole('button',{name:'閉じる',exact:true}).click();
  await page.getByRole('spinbutton',{name:'終了小節'}).fill('1');await page.getByRole('switch',{name:'くり返し練習'}).click();
  await page.getByRole('slider',{name:'練習速度'}).fill('1.25');await page.getByRole('button',{name:'再生',exact:true}).click();await expect(page.getByRole('button',{name:'一時停止',exact:true})).toBeVisible();
- await page.waitForTimeout(2600);expect(Number(await page.getByRole('slider',{name:'再生位置'}).inputValue())).toBeLessThan(2.31);await expect(page.getByRole('button',{name:'一時停止',exact:true})).toBeVisible();
+ await page.waitForTimeout(2600);expect(Number(await page.getByRole('slider',{name:'再生位置'}).inputValue())).toBeLessThan(1.16);await expect(page.getByRole('button',{name:'一時停止',exact:true})).toBeVisible();
 });
-test('5曲の練習版を検索でき、曲変更のたび両手・100％になる',async({page})=>{
+test('出典を保持した5曲を検索でき、曲変更のたび両手・100％になる',async({page})=>{
  await page.goto('./');
  const catalogue=await page.evaluate(async()=>{const r=await fetch('./catalog.json');return r.json();});
  expect(catalogue.results).toHaveLength(5);
  for(const entry of catalogue.results){
-  expect(entry.level).toMatch(/^(初級|中級)/);
+  expect(entry.level).not.toContain('簡略');
   const header=await page.evaluate(async file=>new TextDecoder().decode((await(await fetch('./'+file)).arrayBuffer()).slice(0,4)),entry.file);
   expect(header).toBe('MThd');
  }
