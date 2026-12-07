@@ -30,9 +30,23 @@ function reduce(notes,{rightFilter,leftFilter,grid=.5,leftGrid=2}){
    const beat=Math.round(n.beat/step)*step,old=groups.get(beat);
    if(!old||(high?n.pitch>old.pitch:n.pitch<old.pitch))groups.set(beat,{...n,beat});
   }
-  return [...groups.values()].sort((a,b)=>a.beat-b.beat).map(n=>({...n,pitch:fold(n.pitch,lo,hi),length:high?Math.max(step,n.length):leftGrid*.9}));
+  const ordered=[...groups.values()].sort((a,b)=>a.beat-b.beat);
+  let previousSource,previousPitch;
+  return ordered.map(n=>{
+   let adjusted=fold(n.pitch,lo,hi);
+   if(high&&previousSource!==undefined){
+    // Keep small melodic intervals intact, and reduce wide ornamental jumps.
+    // A fixed per-note octave fold would turn B3 -> C#4 into B4 -> C#4.
+    const interval=n.pitch-previousSource;
+    const target=previousPitch+(Math.abs(interval)<=12?interval:0);
+    const choices=[];for(let p=lo;p<=hi;p++)if(p%12===n.pitch%12)choices.push(p);
+    adjusted=choices.sort((a,b)=>Math.abs(a-target)-Math.abs(b-target))[0];
+   }
+   previousSource=n.pitch;previousPitch=adjusted;
+   return {...n,pitch:adjusted,length:high?Math.max(step,n.length):leftGrid*.9};
+  });
  };
- return [select(rightFilter,grid,true,60,83),select(leftFilter,leftGrid,false,48,59)];
+ return [select(rightFilter,grid,true,55,88),select(leftFilter,leftGrid,false,48,59)];
 }
 const original=new Midi(readFileSync(new URL('./sources/rolling-girl-original.mid',import.meta.url)));
 const rolling=original.tracks.flatMap((t,track)=>t.notes.map(n=>({pitch:n.midi,beat:n.ticks/original.header.ppq,length:n.durationTicks/original.header.ppq,track})));
@@ -48,7 +62,7 @@ for(let i=0;i<67;i++){
  let beat=i*3;
  for(const token of melody[i].split(' ')){
   const [name,len]=token.split(':'),length=len?Number(len):1;
-  if(name!=='r')rh.push({pitch:fold(pitch(name),i===63?59:60,83),beat,length:length*.92});
+  if(name!=='r')rh.push({pitch:pitch(name),beat,length:length*.92});
   beat+=length;
  }
  if(Math.abs(beat-(i+1)*3)>.001)throw Error(`Itomori measure ${i+1} is not 3 beats`);
