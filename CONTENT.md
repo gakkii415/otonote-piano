@@ -48,12 +48,10 @@
 
 ## Project Content Maturity
 
-- Content value / audience / use context:
-- Content types / structure / quality bar:
-- Current maturity / coverage / depth:
-- Core content set / completion criteria:
-- Next target state:
-- Expansion Set:
-- Deferred or rejected areas / reasons:
-- Sources / freshness / maintenance:
-- Durable content decisions:
+- 中心コンテンツ: 希望された曲のピアノ独奏MIDIと、はじめて向けの単音練習曲。
+- 収録方針: 配布元でピアノ独奏と記載されたものを対象とし、MIDIの音色・パート数も確認する。
+- 難易度: 上級の原譜を速度変更だけで初心者用の編曲とは呼ばない。片手・半速・4小節から始める案内を添える。
+- メタデータ: 曲名、採譜者、出典、元の編曲に関する情報を維持。確認できない作曲者や難易度は創作しない。
+- 検索文言: 「収録曲」と明記する。検索結果なしと通信失敗を区別し、追加依頼または持ち込みにつなぐ。
+- 出典と利用条件: CREDITS.mdと曲ごとの出典リンクを正本とし、公開譜面のPDFは再配布しない。
+- 保留: 楽曲の一括大量追加より、利用者が弾きたい曲の適切な編曲とデータ検査を優先する。

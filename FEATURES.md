@@ -46,11 +46,11 @@
 
 ## Project Feature Maturity
 
-- Product / users / core outcome:
-- Current maturity:
-- Core feature set / completion criteria:
-- Next target state:
-- Expansion Set:
-- Deferred or rejected items / reasons:
-- Important flows / states / data decisions:
-- Durable feature decisions:
+- 利用者・成果: ピアノ初心者が好きな曲の音と鍵盤を追い、片手・低速・短い区間から練習する。
+- コア: 実際のピアノ独奏MIDI、音付き落下式ロール、再生・停止・シーク、速度、左右、小節反復、持ち込み。
+- 公開方式: GitHub Pagesの静的サイト。全アセットを相対URLで参照し、公開サブパスでも同じ操作が成立する。
+- 検索: 検査済みカタログの曲を検索してそのまま読み込む。新曲は管理チャットから配布元を調べて追加する。
+- 入力: MIDI / MusicXML / MXL、Web MIDI、PCキー。入力待ちモードは対応音の入力で進行する。
+- 状態: 読み込み失敗は既存曲を保持する。インポート曲はタブ内に保持し、書き出しで保存できる。
+- 保留: 全Web自動検索とPDF画像の自動採譜は別のバックエンド・認識品質検証が必要。静的サイトで動くと偽装しない。
+- 品質基準: 出典・編曲難易度・左右の推定を表示する。ピアノ以外の編成を練習用独奏として扱わない。

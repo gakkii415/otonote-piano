@@ -350,14 +350,13 @@ Yesの場合、装飾を追加する前に、構成、情報階層、コンテ�
 
 ## Project Direction
 
-- Product / users / primary task:
-- Context of use / target devices:
-- Desired impression:
-- Information density / hierarchy:
-- Reference products / source URLs:
-- Selected reference dimensions / what to borrow:
-- What not to copy / avoid:
-- Structural direction:
-- Typography / color / spacing / shape direction:
-- Motion / responsive direction:
-- Durable design decisions:
+- 利用者・場面: ピアノ初心者が、ピアノ横のPC・タブレット・スマートフォンで短い区間を反復する。
+- 今回の範囲: 既存の練習アプリを常設公開へ移す。新しいランディングページや大きな画面構成変更は行わない。
+- 中心対象: 音符の落下と鍵盤の対応。濃い背景のロールを画面の重心にし、再生操作を直下へ置く。
+- 画面構造: 曲選択は補助、現在の曲と練習条件は主領域。手機では補助ナビを省略してロールへ早く到達させる。
+- 色: 緑は右手、橙は左手。手の名前・選択状態も併記し、色だけに頼らない。
+- 文字: 日本語の曲名・音名・練習操作を優先。英語の小見出しは補助で、操作の理解を依存させない。
+- 面と境界: ロールは連続した演奏空間、設定は操作単位で分ける。装飾のためのカードは増やさない。
+- 固有表現: 実MIDIの音符が鍵盤と同じ横座標へ落下し、発音中の鍵盤が連動して色付く。
+- 参考: 今回は既存画面の公開経路変更のため、新規参考元の模倣や全面刷新は採用しない。
+- 確認: 公開URLで曲と音源が読み込めること、表示版番号、主要操作、手機のはみ出しを実画面で検査する。
