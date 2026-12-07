@@ -1,13 +1,11 @@
+import catalog from '../public/catalog.json';
 import { Midi } from '@tonejs/midi';
 import { unzipSync, strFromU8 } from 'fflate';
 export type Hand='right'|'left';
 export type Note={id:number;midi:number;time:number;duration:number;velocity:number;hand:Hand;track:number};
-export type SongInfo={id:string;title:string;artist:string;arranger:string;level:string;source?:string;file:string;kind:'rolling'|'joy'|'import';pdf?:string;verifiedHands?:boolean};
+export type SongInfo={id:string;title:string;artist:string;arranger:string;level:string;source?:string;file:string;kind:'rolling'|'joy'|'import';pdf?:string;verifiedHands?:boolean;practiceNote?:string};
 export type Song=SongInfo&{notes:Note[];duration:number;bpm:number;bars:number[];beats:number[];tracks:{name:string;hand:Hand}[];warnings:string[];midi:Midi};
-export const BUILTINS:SongInfo[]=[
- {id:'rolling-girl',title:'ローリンガール',artist:'wowaka',arranger:'marasy8 / 採譜 chris3169512',level:'原譜：上級',source:'https://ichigos.com/sheets/v',file:'./midi/rolling-girl.mid',kind:'rolling',verifiedHands:true},
- {id:'joy',title:'よろこびの歌',artist:'L. v. Beethoven',arranger:'はじめてのピアノ・練習用アレンジ',level:'はじめて',file:'./midi/ode-to-joy.mid',kind:'joy',verifiedHands:true}
-];
+export const BUILTINS:SongInfo[]=catalog.results.map(s=>({...s,pdf:s.pdf||undefined,file:'./'+s.file,arranger:s.transcriber,kind:s.kind as SongInfo['kind']}));
 export const noteName=(m:number,japanese=true)=> (japanese?['ド','ド♯','レ','レ♯','ミ','ファ','ファ♯','ソ','ソ♯','ラ','ラ♯','シ']:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'])[m%12];
 export const clock=(v:number)=>`${Math.floor(Math.max(0,v)/60)}:${String(Math.floor(Math.max(0,v)%60)).padStart(2,'0')}`;
 export function parseMidi(data:ArrayBuffer|Uint8Array,info:SongInfo):Song {

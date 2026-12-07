@@ -21,14 +21,30 @@ export default function PianoRoll({song,time,notes,labels,allKeys,held,onNote}:P
    for(const k of layout.current){if(k.black){ctx.fillStyle='rgba(0,0,0,.095)';ctx.fillRect(k.x,0,k.w,line);}if(!k.black){ctx.strokeStyle=k.m%12===0?'rgba(233,245,232,.10)':'rgba(233,245,232,.025)';ctx.beginPath();ctx.moveTo(k.x,0);ctx.lineTo(k.x,line);ctx.stroke();}}
    for(let i=0;i<song.bars.length;i++){const y=line-(song.bars[i]-time)*scale;if(y<0||y>line)continue;ctx.strokeStyle='rgba(215,233,217,.12)';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.font='10px monospace';ctx.fillStyle='#94aaa1';ctx.fillText(String(i+1).padStart(2,'0'),10,y-7);}
    const active=new Map<number,string>();
+   const barLabels:{name:string;x:number;y:number;color:string}[]=[];
    for(const n of notes){
     const end=n.time+n.duration;if(end<time||n.time>time+lookahead)continue;
     const k=layout.current.find(k=>k.m===n.midi);if(!k)continue;
     const y=line-(end-time)*scale,bottom=line-(n.time-time)*scale;const color=n.hand==='right'?'#b6d79c':'#e8b19a';
     const x=k.x+1.6,nw=k.w-3.2,top=Math.max(-12,y),nh=Math.max(4,Math.min(line,bottom)-top-2);
-    if(bottom>0&&top<line){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,top,nw,nh,Math.min(4,nw/3));ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(x+2,top+2,Math.max(0,nw-4),2);if(labels&&nw>15&&nh>17){ctx.fillStyle='#244135';ctx.font=`600 ${Math.min(11,nw*.55)}px sans-serif`;ctx.textAlign='center';ctx.fillText(noteName(n.midi),x+nw/2,Math.min(line-4,bottom-8));ctx.textAlign='left';}}
+    if(bottom>0&&top<line){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,top,nw,nh,Math.min(4,nw/3));ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(x+2,top+2,Math.max(0,nw-4),2);if(labels)barLabels.push({name:noteName(n.midi),x:x+nw/2,y:Math.max(14,Math.min(line-6,bottom-7)),color});}
+
     if(n.time<=time&&end>time)active.set(n.midi,color);
    }
+   // Draw labels last so that short or neighbouring bars never cover the text.
+   ctx.save();ctx.font='600 12px sans-serif';ctx.textAlign='center';ctx.lineJoin='round';
+   const occupied:{x:number;y:number;half:number}[]=[];
+   for(const label of barLabels){
+    const half=ctx.measureText(label.name).width/2+2;
+    const x=Math.max(half,Math.min(w-half,label.x));
+    let y=label.y;
+    while(y>28&&occupied.some(p=>Math.abs(p.x-x)<p.half+half&&Math.abs(p.y-y)<15))y-=16;
+    occupied.push({x,y,half});
+    if(y!==label.y){ctx.strokeStyle=label.color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(label.x,label.y+2);ctx.lineTo(x,y+3);ctx.stroke();}
+    ctx.strokeStyle='#182a29';ctx.lineWidth=3;ctx.strokeText(label.name,x,y);
+    ctx.fillStyle='#fffdf5';ctx.fillText(label.name,x,y);
+   }
+   ctx.restore();
    for(const m of held)active.set(m,'#dfdb9c');
    ctx.fillStyle='#adc99b';ctx.shadowColor='#d5eebb';ctx.shadowBlur=12;ctx.fillRect(0,line-2,w,2);ctx.shadowBlur=0;
    for(const isBlack of [false,true])for(const k of layout.current.filter(k=>k.black===isBlack)){

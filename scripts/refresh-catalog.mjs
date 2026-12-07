@@ -1,34 +1,18 @@
-import { load } from 'cheerio';
+// Curated difficulty is deliberate. Never replace practice arrangements with
+// ungraded source MIDIs when refreshing the catalogue.
+import './create-practice.mjs';
 import midiPackage from '@tonejs/midi';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
 const {Midi}=midiPackage;
-const source='https://ichigos.com/sheets/v';
-const html=await(await fetch(source,{signal:AbortSignal.timeout(20000)})).text();
-const known={
- '2562':{displayTitle:'ローリンガール',artist:'wowaka',aliases:['ローリンガール','rolling girl','wowaka','まらしぃ'],verifiedHands:true},
- '2854':{displayTitle:'メルト',artist:'ryo',aliases:['メルト','melt','ryo']},
- '1945':{displayTitle:'ダブルラリアット',artist:'アゴアニキ',aliases:['ダブルラリアット','double lariat']}
-};
-const result=[];mkdirSync('public/midi',{recursive:true});
-const pattern=/([^<>\n]+)<br>\s*<i>([^<]+)<\/i>\s*\|([\s\S]*?)(?=<br><br>)/g;
-for(const match of html.matchAll(pattern)){
- const instrument=load(match[2]).text().trim();
- if(!/^(for |solo |simplif[i]?ed |simplified )?piano( solo)?\s*$/i.test(instrument))continue;
- const $=load(match[3]),href=$('a').toArray().map(a=>$(a).attr('href')).find(h=>h?.includes('type=midi'));
- if(!href)continue;
- const title=load(match[1]).text().trim(),id=new URL(href,'https://ichigos.com').searchParams.get('id');
- try{
-  const response=await fetch(new URL(href,'https://ichigos.com'),{signal:AbortSignal.timeout(20000)});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  const bytes=new Uint8Array(await response.arrayBuffer());
-  if(bytes.length>4*1024*1024||Buffer.from(bytes.subarray(0,4)).toString()!=='MThd')throw new Error('invalid MIDI');
-  const midi=new Midi(bytes),tracks=midi.tracks.filter(t=>t.notes.length);
-  if(!tracks.length||tracks.length>2||tracks.some(t=>t.instrument.family!=='piano'||t.instrument.percussion))continue;
-  const file=id==='2562'?'midi/rolling-girl.mid':`midi/ichigo-${id}.mid`;
-  writeFileSync('public/'+file,bytes);
-  result.push({id,title:title.replace(/ \(Transcribed by .*\)$/,''),transcriber:title.match(/Transcribed by (.*)\)$/)?.[1]||'',instrument,hasMidi:true,source,file,pdf:null,duration:midi.duration,notes:tracks.reduce((s,t)=>s+t.notes.length,0),...(known[id]||{})});
- }catch(e){console.warn('Skipped',id,e.message);}
+const {results}=JSON.parse(readFileSync('public/catalog.json','utf8'));
+for(const song of results){
+ if(!/^(初級|中級)/.test(song.level))throw Error(`Unreviewed difficulty: ${song.id}`);
+ const midi=new Midi(readFileSync('public/'+song.file));
+ const tracks=midi.tracks.filter(t=>t.notes.length);
+ if(tracks.length!==2||tracks.some(t=>t.instrument.number!==0||t.instrument.percussion))throw Error(`Not a two-hand piano arrangement: ${song.id}`);
+ for(const track of tracks){
+  const notes=track.notes;
+  for(let i=1;i<notes.length;i++)if(notes[i].ticks<notes[i-1].ticks+notes[i-1].durationTicks-1)throw Error(`Overlapping notes: ${song.id}`);
+ }
+ console.log(song.title,song.level,tracks.reduce((n,t)=>n+t.notes.length,0),'notes');
 }
-if(!result.some(x=>x.id==='2562'))throw new Error('ローリンガールが取得できなかったためカタログは更新しません。');
-writeFileSync('public/catalog.json',JSON.stringify({provider:"Ichigo’s Sheet Music",source,updatedAt:new Date().toISOString().slice(0,10),results:result},null,2)+'\n');
-console.log(`ピアノ独奏MIDI ${result.length}曲を検証して保存しました。`);
