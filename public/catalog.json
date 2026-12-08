@@ -103,6 +103,47 @@
       "hasMidi": true,
       "pdf": null,
       "verifiedHands": true
+    },
+    {
+      "id": "summer",
+      "title": "Summer",
+      "artist": "久石 譲",
+      "transcriber": "Free Piano Tutorials 配布のピアノ独奏版",
+      "level": "中級目安",
+      "source": "https://www.freepianotutorials.net/2020/02/joe-hisaishi-summer-piano-tutorial.html",
+      "file": "midi/summer.mid",
+      "kind": "import",
+      "aliases": [
+        "サマー",
+        "ひさいしじょう",
+        "Joe Hisaishi",
+        "菊次郎の夏"
+      ],
+      "practiceNote": "中級の目安：左手の分散和音、右手の16分音符と和音を練習できます。配布MIDIの全1,225音・84 BPMをそのまま使用しています。",
+      "hasMidi": true,
+      "pdf": "https://free-piano-tutorials-midi.s3.amazonaws.com/Joe%20Hisaishi%20-%20Summer/Joe%20Hisaishi%20-%20Summer.pdf",
+      "verifiedHands": true
+    },
+    {
+      "id": "moonlight-densetsu",
+      "title": "ムーンライト伝説",
+      "artist": "DALI",
+      "transcriber": "Ichigo’s Sheet Music 配布のピアノ独奏譜",
+      "level": "中級目安",
+      "source": "https://ichigos.com/sheets/s",
+      "file": "midi/moonlight-densetsu.mid",
+      "kind": "import",
+      "aliases": [
+        "Moonlight Densetsu",
+        "Moonlight Legend",
+        "セーラームーン",
+        "小諸鉄矢"
+      ],
+      "practiceNote": "中級の目安：左手の8分音符と右手のメロディを合わせる曲です。配布MIDIの全1,233音を保持。左右の色分けは中央ドを境に推定しています。",
+      "hasMidi": true,
+      "pdf": null,
+      "verifiedHands": false,
+      "handSplit": 60
     }
   ]
 }

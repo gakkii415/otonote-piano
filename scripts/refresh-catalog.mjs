@@ -3,6 +3,7 @@ import './create-practice.mjs';
 import assert from 'node:assert/strict';
 import midiPackage from '@tonejs/midi';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 const {Midi}=midiPackage;
 const tupleSort=(a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3];
 assert.ok(readFileSync('public/midi/rolling-girl.mid').equals(readFileSync('scripts/sources/rolling-girl-original.mid')),'Rolling Girl must be the unchanged original MIDI');
@@ -41,6 +42,17 @@ assert.equal(tie.midi,52);assert.equal(tie.durationTicks,Math.round((8+1/3)*ppq)
 assert.ok(Math.abs(score.duration-201*60/143)<.001);
 console.log('itomori: score chords, accompaniment, accidentals, ornaments, runs and ties verified');
 const {results}=JSON.parse(readFileSync('public/catalog.json','utf8'));
+for(const source of JSON.parse(readFileSync('scripts/sources/additional-midi.json','utf8'))){
+ const entry=results.find(song=>song.id===source.id);
+ assert.ok(entry,source.id+' missing from the catalogue');
+ const bytes=readFileSync('public/'+entry.file),midi=new Midi(bytes);
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),source.sha256,source.id+': changed downloaded MIDI');
+ const notes=midi.tracks.flatMap(t=>t.notes);
+ assert.equal(notes.length,source.noteCount);
+ assert.ok(Math.abs(midi.duration-source.duration)<.001);
+ assert.ok(notes.every(n=>n.midi>=21&&n.midi<=108&&n.duration>0),source.id+': notes would be discarded by the player');
+ console.log(source.id+': original downloaded bytes, note count, duration and piano range verified');
+}
 for(const song of results){
  const midi=new Midi(readFileSync('public/'+song.file));
  const tracks=midi.tracks.filter(t=>t.notes.length);

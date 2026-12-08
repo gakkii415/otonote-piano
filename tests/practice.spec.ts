@@ -26,16 +26,21 @@ test('短い区間を実際に繰り返して曲末へ進まない',async({page}
  await page.getByRole('slider',{name:'練習速度'}).fill('1.25');await page.getByRole('button',{name:'再生',exact:true}).click();await expect(page.getByRole('button',{name:'一時停止',exact:true})).toBeVisible();
  await page.waitForTimeout(2600);expect(Number(await page.getByRole('slider',{name:'再生位置'}).inputValue())).toBeLessThan(1.16);await expect(page.getByRole('button',{name:'一時停止',exact:true})).toBeVisible();
 });
-test('出典を保持した5曲を検索でき、曲変更のたび両手・100％になる',async({page})=>{
+test('出典を保持した7曲を検索でき、曲変更のたび両手・100％になる',async({page})=>{
  await page.goto('./');
  const catalogue=await page.evaluate(async()=>{const r=await fetch('./catalog.json');return r.json();});
- expect(catalogue.results).toHaveLength(5);
+ expect(catalogue.results).toHaveLength(7);
+ for(const id of ['summer','moonlight-densetsu']){
+  const added=catalogue.results.find((entry:any)=>entry.id===id);
+  expect(added.level).toBe('中級目安');
+  expect(added.source).toMatch(/^https:\/\//);
+ }
  for(const entry of catalogue.results){
   expect(entry.level).not.toContain('簡略');
   const header=await page.evaluate(async file=>new TextDecoder().decode((await(await fetch('./'+file)).arrayBuffer()).slice(0,4)),entry.file);
   expect(header).toBe('MThd');
  }
- for(const query of ['三葉のテーマ','スパークル','糸守高校','ローリンガールを弾きたい','よろこびの歌']){
+ for(const query of ['三葉のテーマ','スパークル','糸守高校','ローリンガールを弾きたい','よろこびの歌','Summer','ムーンライト伝説']){
   await page.getByRole('button',{name:'左手',exact:true}).click();await page.getByRole('slider',{name:'練習速度'}).fill('0.5');
   await page.getByRole('button',{name:'曲を変更'}).click();await page.getByPlaceholder('例：ローリンガールを弾きたい').fill(query);await page.getByRole('button',{name:'探す',exact:true}).click();
   await page.getByRole('button',{name:'この曲を練習'}).click();await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -43,6 +48,12 @@ test('出典を保持した5曲を検索でき、曲変更のたび両手・100�
   await expect(page.getByRole('slider',{name:'練習速度'})).toHaveValue('1');
   await expect(page.getByRole('button',{name:'両手',exact:true})).toHaveAttribute('aria-pressed','true');
   expect(Number(await page.getByRole('slider',{name:'再生位置'}).getAttribute('max'))).toBeGreaterThan(15);
+  if(query==='Summer'||query==='ムーンライト伝説'){
+   await page.getByRole('slider',{name:'再生位置'}).fill('10');
+   await page.getByRole('button',{name:'再生',exact:true}).click();
+   await expect.poll(async()=>Number(await page.getByRole('slider',{name:'再生位置'}).inputValue())).toBeGreaterThan(10.1);
+   await page.getByRole('button',{name:'一時停止',exact:true}).click();
+  }
  }
 });
 test('MIDIとMusicXMLの持ち込み・無効なファイルのエラー表示',async({page})=>{

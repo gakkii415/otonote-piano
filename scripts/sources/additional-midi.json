@@ -1,0 +1,24 @@
+[
+  {
+    "id": "summer",
+    "file": "midi/summer.mid",
+    "source": "https://www.freepianotutorials.net/2020/02/joe-hisaishi-summer-piano-tutorial.html",
+    "download": "https://free-piano-tutorials-midi.s3.amazonaws.com/Joe%20Hisaishi%20-%20Summer/Joe%20Hisaishi%20-%20Summer.mid",
+    "sha256": "bd505db8033d59f7f2777a918dd7f3d4ce22dc6abf7b4b4a9a0f44bb449bc75d",
+    "noteCount": 1225,
+    "duration": 154.2842879041667,
+    "difficultyBasis": "配布元の公式等級ではなく、対応するピアノ譜全体を確認した目安。",
+    "review": "84 BPM。左手の8分音符の分散和音、右手の16分音符と3音和音、終盤の装飾音。元の編曲・速度を保持。"
+  },
+  {
+    "id": "moonlight-densetsu",
+    "file": "midi/moonlight-densetsu.mid",
+    "source": "https://ichigos.com/sheets/s",
+    "download": "https://ichigos.com/sheets/s (Moonlight Densetsu / ID 842, midi link)",
+    "sha256": "0a2940995398137682019109b780073d699b9a2f53f2b1f67891faebd2893b8d",
+    "noteCount": 1233,
+    "duration": 166.4998335,
+    "difficultyBasis": "配布元の公式等級ではなく、対応するピアノ譜全体を確認した目安。",
+    "review": "140 BPM。8分音符中心の分散和音、単旋律と2〜3音の和音、終止の16分音符。左右別情報がないため色分けのみ推定。"
+  }
+]
